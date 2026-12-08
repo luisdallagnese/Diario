@@ -26,7 +26,7 @@ function unir(info,S){const u=S.uni||{},root=k=>{let n=0;while(u[k]&&info[u[k]]&
 const alld=S=>{const f=feriados(S.feriados),o={};for(const k in S.disc)o[k]=datas(S.disc[k],f,S.inicio,S.fim);return o};
 function mediaBim(comp,vals){let s=0,p=0;for(const k of comp){const v=num((vals||{})[k.id]);if(v==null)return null;s+=v*k.peso;p+=+k.peso}return p?up(s/p):null}
 function final(m1,m2,ex){if(m1==null||m2==null)return[null,false];const x=up((m1+m2)/2);return x>=4&&x<7?[ex!=null?up((x+ex)/2):null,true]:[x,false]}
-function cont(cf,ds,iso){const c=(cf.aulas[iso]||{}).conteudo;if(c)return c;if(ds.length&&ds[0].d==iso)return'Apresentação da Disciplina';if(cf.aval1==iso)return'Avaliação Bimestral';return''}
+function cont(cf,ds,iso){const c=(cf.aulas[iso]||{}).conteudo;if(c)return c;if(ds.length&&ds[0].d==iso)return'Apresentação da Disciplina';if(iso&&(cf.aval1==iso||cf.aval2==iso))return'Avaliação Bimestral';return''}
 async function pdf(d,cf,ds,turma,t,bytes){const doc=await PDFLib.PDFDocument.load(bytes),pgs=doc.getPages(),H=pgs[0].getHeight(),F=await doc.embedFont(PDFLib.StandardFonts.Helvetica),FB=await doc.embedFont(PDFLib.StandardFonts.HelveticaBold),notas=cf.notas[turma]||{};let pg;
  const san=(s,f)=>[...String(s).replace(/\s+/g,' ')].map(ch=>{try{f.encodeText(ch);return ch}catch{return'?'}}).join('');
  const txt=(xa,xb,ta,tb,s,sz=7,left=false,bold=false)=>{const f=bold?FB:F;s=san(s,f);while(f.widthOfTextAtSize(s,sz)>xb-xa-2&&sz>3)sz-=.3;const y=H-(ta+tb)/2-sz*.35;
@@ -47,5 +47,5 @@ async function pdf(d,cf,ds,turma,t,bytes){const doc=await PDFLib.PDFDocument.loa
 async function gerar(files,S,info,dk){const D=alld(S),out=[];
  for(const k in info){if(dk&&k!=dk)continue;for(const turma in info[k].turmas){const t=info[k].turmas[turma],o=files.find(f=>f.name==t.f);
   out.push({name:`${t.nome||info[k].nome} - ${turma}.pdf`.replace(/[\/\\:*?"<>|]/g,'-'),bytes:await pdf(info[k],S.disc[k],D[k],turma,t,o.bytes)})}}return out}
-globalThis.Motor={v:6,cont,unir,scan,loadS,alld,gerar};
+globalThis.Motor={v:7,cont,unir,scan,loadS,alld,gerar};
 })();
